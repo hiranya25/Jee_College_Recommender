@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recommendation Form — {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .form-page { padding: 56px 0 90px; }
+    .form-head { max-width: 600px; margin-bottom: 36px; }
+    .form-head h1 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 12px; }
+
+    .form-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .form-layout { grid-template-columns: 1fr; } }
+
+    .form-card { padding: 32px; }
+    .form-section { margin-bottom: 34px; }
+    .form-section:last-child { margin-bottom: 0; }
+    .form-section-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink-line);
+    }
+
+    .rank-or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0 18px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+    .rank-or::before, .rank-or::after { content: ""; flex: 1; height: 1px; background: var(--ink-line); }
+
+    .gender-pills { display: flex; gap: 10px; }
+    .gender-pill {
+      flex: 1;
+      text-align: center;
+      padding: 11px;
+      border: 1px solid var(--ink-line);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    .gender-pill.checked { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+    .gender-pill input { display: none; }
+
+    .sidebar-card { padding: 26px; position: sticky; top: 84px; }
+    .sidebar-card h3 { font-size: 15px; margin-bottom: 14px; }
+    .sidebar-card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .sidebar-card li { font-size: 13px; color: var(--text-secondary); display: flex; gap: 10px; align-items: flex-start; }
+    .sidebar-card li svg { flex-shrink: 0; margin-top: 2px; color: var(--teal); }
+
+    .error-banner {
+      display: none;
+      background: var(--rose-dim);
+      border: 1px solid var(--rose);
+      color: var(--rose);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+    .error-banner.show { display: block; }
+
+    .submit-row { margin-top: 30px; display: flex; align-items: center; gap: 16px; }
+    .submit-row .field-hint { margin: 0; }
+  </style>
+</head>
+<body>
+  {% include "_header.html" %}
+
+  <main class="form-page shell">
+    <div class="form-head">
+      <div class="eyebrow">Step 1 of 2</div>
+      <h1>Tell us about your rank.</h1>
+      <p>Fill in whichever ranks you have. We'll only recommend institutes you're actually eligible for.</p>
+    </div>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <form id="rec-form" class="form-layout">
+      <div class="card form-card">
+
+        <div class="form-section">
+          <div class="form-section-title">Your rank</div>
+          <div class="field-group">
+            <label for="jee_advanced_rank">JEE Advanced rank</label>
+            <input type="number" id="jee_advanced_rank" name="jee_advanced_rank" placeholder="e.g. 4500" min="1" max="200000" />
+            <div class="field-hint">Leave blank if you don't have an Advanced rank — we'll skip IITs.</div>
+          </div>
+          <div class="rank-or">OR / AND</div>
+          <div class="field-group">
+            <label for="jee_main_rank">JEE Main rank</label>
+            <input type="number" id="jee_main_rank" name="jee_main_rank" placeholder="e.g. 25000" min="1" max="2000000" />
+            <div class="field-hint">Used for NITs, IIITs, and GFTIs. Provide both ranks for a unified list.</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">About you</div>
+          <div class="field-group">
+            <label>Gender</label>
+            <div class="gender-pills" id="gender-pills">
+              <label class="gender-pill" data-value="Male"><input type="radio" name="gender" value="Male" checked />Male</label>
+              <label class="gender-pill" data-value="Female"><input type="radio" name="gender" value="Female" />Female</label>
+              <label class="gender-pill" data-value="Other"><input type="radio" name="gender" value="Other" />Other</label>
+            </div>
+            <div class="field-hint">Female applicants are also matched against female-only supernumerary seats where favorable.</div>
+          </div>
+          <div class="field-group">
+            <label for="home_state">Home state</label>
+            <select id="home_state" name="home_state">
+              <option value="">Select your home state</option>
+              {% for state in states %}
+              <option value="{{ state }}">{{ state }}</option>
+              {% endfor %}
+            </select>
+            <div class="field-hint">Used to apply home-state quota cutoffs at NITs, IIITs, and GFTIs.</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Career goal</div>
+          <div class="field-group">
+            <label for="career_goal">What are you aiming for?</label>
+            <select id="career_goal" name="career_goal">
+              {% for goal in career_goals %}
+              <option value="{{ goal }}" {{ 'selected' if goal == 'Undecided' else '' }}>{{ goal }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">What are you into?</div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label>Select all that apply</label>
+            <div class="checkbox-grid" id="interests-grid">
+              {% for interest in interests %}
+              <label class="check-card" data-value="{{ interest }}">
+                <input type="checkbox" name="interests" value="{{ interest }}" />
+                <span class="box"><svg viewBox="0 0 10 10" fill="none"><path d="M1 5l3 3 5-6" stroke="#070b14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                {{ interest }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            Get my recommendations
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="field-hint">Takes about a minute. No account needed.</span>
+        </div>
+      </div>
+
+      <aside class="card sidebar-card">
+        <h3>What happens next</h3>
+        <ul>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            We filter ~2,400 cutoff rows down to what you're realistically eligible for.
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Every option is tagged Dream, Competitive, or Safe based on last year's ranks.
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            You can search and filter your options.
+          </li>
+        </ul>
+      </aside>
+    </form>
+  </main>
+
+  {% include "_footer.html" %}
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/form.js"></script>
+</body>
+</html>

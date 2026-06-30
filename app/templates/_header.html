@@ -1,0 +1,13 @@
+<header class="site-header">
+  <div class="shell">
+    <a href="/" class="brand">
+      <span class="brand-mark">JR</span>
+      <span>JEE Recommender</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="{{ 'active' if request.url.path == '/' else '' }}">Home</a>
+      <a href="/recommend" class="{{ 'active' if request.url.path == '/recommend' else '' }}">Recommend</a>
+      <a href="/results" class="{{ 'active' if request.url.path == '/results' else '' }}">Results</a>
+    </nav>
+  </div>
+</header>

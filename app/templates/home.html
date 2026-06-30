@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .hero {
+      padding: 88px 0 70px;
+      position: relative;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 56px;
+      align-items: center;
+    }
+    @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+    .hero h1 {
+      font-size: clamp(34px, 5vw, 54px);
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .hero h1 .accent { color: var(--amber); }
+    .hero p.lede {
+      font-size: 17px;
+      max-width: 480px;
+      margin-bottom: 32px;
+    }
+    .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .stat-row {
+      display: flex;
+      gap: 32px;
+      margin-top: 44px;
+      flex-wrap: wrap;
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* --- Signature visual: a live mini rank-board demo --- */
+    .board {
+      border-radius: var(--radius-lg);
+      padding: 26px;
+    }
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ink-line);
+    }
+    .board-title { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .board-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--ink-line);
+      gap: 14px;
+    }
+    .board-row:last-child { border-bottom: none; }
+    .board-row .inst { font-size: 13.5px; font-weight: 600; }
+    .board-row .branch { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .board-row .rank-gauge { width: 130px; margin: 0; }
+    .board-row .rank-gauge-labels { display: none; }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--ink-line);
+    }
+    .section-head {
+      max-width: 560px;
+      margin-bottom: 44px;
+    }
+    .section-head h2 {
+      font-size: clamp(26px, 3.2vw, 34px);
+      margin-bottom: 14px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 880px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .pipeline { grid-template-columns: 1fr; } }
+
+    .pipeline-step {
+      padding: 24px 20px;
+      position: relative;
+    }
+    .pipeline-step .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .pipeline-step h3 { font-size: 16px; margin-bottom: 8px; }
+    .pipeline-step p { font-size: 13.5px; }
+
+    .coverage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      justify-content: center;
+    }
+    @media (max-width: 880px) { .coverage-grid { grid-template-columns: repeat(2, 1fr); } }
+    .coverage-card {
+      width: 100%;
+      max-width: 150px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+    .coverage-card .pill { margin-bottom: 10px; }
+    .coverage-card .rank-basis { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .cta-band {
+      padding: 60px 0 90px;
+      text-align: center;
+    }
+    .cta-band h2 { font-size: clamp(26px, 3.5vw, 36px); margin-bottom: 14px; }
+    .cta-band p { max-width: 480px; margin: 0 auto 28px; }
+  </style>
+</head>
+<body>
+  {% include "_header.html" %}
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="fade-in">
+          <div class="eyebrow">Rule-based · No LLM · JEE 2025 cutoffs</div>
+          <h1>Know exactly where<br>your rank <span class="accent">stands</span>.</h1>
+          <p class="lede">
+            A recommendation engine built on real JoSAA opening and closing ranks —
+            covering IITs, NITs, IIITs, and GFTIs — that tells you your dream, competitive,
+            and safe options, branch by branch.
+          </p>
+          <div class="hero-ctas">
+            <a href="/recommend" class="btn btn-primary">
+              Start Recommendation
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary">See how it works</a>
+          </div>
+
+          <div class="stat-row">
+            <div>
+              <div class="stat-num">2,410</div>
+              <div class="stat-label">Cutoff rows analyzed</div>
+            </div>
+            <div>
+              <div class="stat-num">128</div>
+              <div class="stat-label">Institutes covered</div>
+            </div>
+            <div>
+              <div class="stat-num">4</div>
+              <div class="stat-label">Institute types</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card board">
+          <div class="board-header">
+            <span class="board-title">Sample rank board</span>
+            <span class="pill pill-nit">NIT</span>
+          </div>
+          <div class="board-row">
+            <div>
+              <div class="inst">NIT Trichy</div>
+              <div class="branch">Computer Science and Engineering</div>
+            </div>
+            <div class="rank-gauge" style="width:130px;">
+              <div class="rank-gauge-fill" style="left:0%; width:100%;"></div>
+              <div class="rank-gauge-marker" style="left:18%; color: var(--teal);"></div>
+            </div>
+          </div>
+          <div class="board-row">
+            <div>
+              <div class="inst">NIT Surathkal</div>
+              <div class="branch">Electronics &amp; Communication</div>
+            </div>
+            <div class="rank-gauge" style="width:130px;">
+              <div class="rank-gauge-fill" style="left:0%; width:100%;"></div>
+              <div class="rank-gauge-marker" style="left:54%; color: var(--amber);"></div>
+            </div>
+          </div>
+          <div class="board-row">
+            <div>
+              <div class="inst">NIT Warangal</div>
+              <div class="branch">Mechanical Engineering</div>
+            </div>
+            <div class="rank-gauge" style="width:130px;">
+              <div class="rank-gauge-fill" style="left:0%; width:100%;"></div>
+              <div class="rank-gauge-marker" style="left:86%; color: var(--rose);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="shell">
+        <div class="section-head">
+          <div class="eyebrow">How it works</div>
+          <h2>A transparent pipeline, not a black box.</h2>
+          <p>Every recommendation is explainable — you can see exactly why a college and branch were suggested, and how likely you are to get in.</p>
+        </div>
+        <div class="pipeline">
+          <div class="card pipeline-step">
+            <span class="tag mono">FILTER</span>
+            <h3>Eligibility &amp; reach</h3>
+            <p>Matches your rank against the right quota — home state vs. other state, gender pool — and discards mathematically impossible options.</p>
+          </div>
+          <div class="card pipeline-step">
+            <span class="tag mono">CLASSIFY</span>
+            <h3>Dream · Competitive · Safe</h3>
+            <p>Every surviving option is labelled by how your rank compares to last year's opening and closing band.</p>
+          </div>
+          <div class="card pipeline-step">
+            <span class="tag mono">SCORE</span>
+            <h3>Score out of 100</h3>
+            <p>Weighs rank fit, career alignment, competition, institute quality, and branch quality into one comparable number.</p>
+          </div>
+          <div class="card pipeline-step">
+            <span class="tag mono">GUIDE</span>
+            <h3>Plain-language reasoning</h3>
+            <p>Each result comes with a reason grounded in your interests and career goal — not a generic blurb.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="section-head">
+          <div class="eyebrow">Coverage</div>
+          <h2>One form, every counselling track.</h2>
+          <p>Enter the ranks you have — Advanced, Main, or both — and get recommendations only from the institutes you're actually eligible for.</p>
+        </div>
+        <div class="coverage-grid">
+          <div class="card coverage-card">
+            <span class="pill pill-iit">IIT</span>
+            <h3 style="font-size:15px; margin-top:4px;">23 institutes</h3>
+            <div class="rank-basis">via JEE Advanced rank</div>
+          </div>
+          <div class="card coverage-card">
+            <span class="pill pill-nit">NIT</span>
+            <h3 style="font-size:15px; margin-top:4px;">31 institutes</h3>
+            <div class="rank-basis">via JEE Main rank</div>
+          </div>
+          <div class="card coverage-card">
+            <span class="pill pill-iiit">IIIT</span>
+            <h3 style="font-size:15px; margin-top:4px;">28 institutes</h3>
+            <div class="rank-basis">via JEE Main rank</div>
+          </div>
+          <div class="card coverage-card">
+            <span class="pill pill-gfti">GFTI</span>
+            <h3 style="font-size:15px; margin-top:4px;">46 institutes</h3>
+            <div class="rank-basis">via JEE Main rank</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band shell">
+      <h2>Ready to see your options?</h2>
+      <p>It takes about a minute. We'll ask for your rank, gender, home state, and a bit about what you're aiming for.</p>
+      <a href="/recommend" class="btn btn-primary">Start Recommendation</a>
+    </section>
+  </main>
+
+  {% include "_footer.html" %}
+</body>
+</html>

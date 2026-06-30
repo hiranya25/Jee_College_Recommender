@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare — {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .compare-page { padding: 44px 0 90px; }
+    .compare-head { margin-bottom: 32px; }
+    .compare-head h1 { font-size: clamp(26px, 3.6vw, 34px); margin-bottom: 8px; }
+
+    .compare-table-wrap { overflow-x: auto; }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+    .compare-table th, .compare-table td {
+      padding: 16px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--ink-line);
+      vertical-align: top;
+    }
+    .compare-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      width: 140px;
+    }
+    .compare-table td { font-size: 14px; }
+    .compare-table .col-head {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--font-display);
+    }
+    .compare-table .branch-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; font-weight: 400; }
+    .compare-table .mono-cell { font-family: var(--font-mono); }
+    .compare-table .score-cell { font-family: var(--font-mono); font-size: 20px; font-weight: 700; }
+
+    .remove-col-btn {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; padding: 2px; margin-left: 8px;
+      display: inline-flex; align-items: center;
+    }
+    .remove-col-btn:hover { color: var(--rose); }
+  </style>
+</head>
+<body>
+  {% include "_header.html" %}
+
+  <main class="compare-page shell">
+    <div class="compare-head">
+      <div class="eyebrow">Side-by-side</div>
+      <h1>Compare your shortlist.</h1>
+      <p>Comparing up to 4 recommendations across rank fit, score, and outlook.</p>
+    </div>
+
+    <div id="compare-content"></div>
+
+    <div id="compare-empty" class="empty-state" style="display:none;">
+      <h3>Nothing selected to compare</h3>
+      <p>Go back to your results and select 2–4 options using the checkboxes.</p>
+      <a href="/results" class="btn btn-primary" style="margin-top:20px;">Back to results</a>
+    </div>
+  </main>
+
+  {% include "_footer.html" %}
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/compare.js"></script>
+</body>
+</html>

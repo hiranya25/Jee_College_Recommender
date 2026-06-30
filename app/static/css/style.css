@@ -1,0 +1,466 @@
+/* =====================================================================
+   JEE Recommendation Portal — Design System
+   ---------------------------------------------------------------------
+   Visual identity: an exam-night scoreboard. Ranks are the entire story
+   in JEE admissions, so numerals get a tabular monospace treatment and
+   read like data on a results board, while the rest of the type system
+   stays calm and legible. The three "chance" colors (dream / competitive
+   / safe) aren't decoration — they are the same vocabulary the whole UI
+   uses anywhere a chance is referenced, so color carries real meaning.
+   ===================================================================== */
+
+:root {
+  /* --- Palette --- */
+  --ink-950: #070b14;
+  --ink-900: #0b1220;
+  --ink-800: #121b2e;
+  --ink-700: #1b2a41;
+  --ink-600: #28395430;
+  --ink-line: #263754;
+
+  --text-primary: #edeff4;
+  --text-secondary: #9aa7c2;
+  --text-muted: #6b7896;
+
+  --amber: #f2a93b;
+  --amber-dim: #f2a93b22;
+  --teal: #3dd6c4;
+  --teal-dim: #3dd6c422;
+  --rose: #e0667a;
+  --rose-dim: #e0667a22;
+
+  --accent: #f2a93b;
+
+  /* --- Type --- */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* --- Layout --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --max-width: 1180px;
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 30px -15px rgba(0,0,0,0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ink-900);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -10%, #f2a93b14, transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, #3dd6c412, transparent 60%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+p { line-height: 1.6; color: var(--text-secondary); margin: 0; }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* --- Focus visibility (accessibility floor) --- */
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* --- Layout shell --- */
+.shell {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--ink-line);
+  background: rgba(7, 11, 20, 0.7);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.site-header .shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .site-header .shell { flex-wrap: wrap; height: auto; padding: 12px 20px; }
+  .brand { font-size: 15px; }
+  .nav-links { gap: 16px; font-size: 13px; width: 100%; justify-content: flex-start; }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--amber), var(--rose));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-950);
+  flex-shrink: 0;
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.nav-links a { transition: color 0.15s ease; }
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a.active { color: var(--text-primary); }
+
+main { flex: 1; }
+
+.site-footer {
+  border-top: 1px solid var(--ink-line);
+  margin-top: 80px;
+  padding: 28px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.site-footer .shell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- Eyebrow / section label --- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--amber);
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14.5px;
+  padding: 13px 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--amber), #e08f1f);
+  color: var(--ink-950);
+  box-shadow: 0 8px 20px -8px #f2a93b66;
+}
+.btn-primary:hover { box-shadow: 0 10px 26px -8px #f2a93b88; }
+
+.btn-secondary {
+  background: var(--ink-700);
+  color: var(--text-primary);
+  border-color: var(--ink-line);
+}
+.btn-secondary:hover { border-color: var(--amber); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--ink-line);
+}
+.btn-ghost:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+.btn-full { width: 100%; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* --- Cards --- */
+.card {
+  background: var(--ink-800);
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* --- Pills / tags --- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+}
+.pill-iit { color: var(--amber); background: var(--amber-dim); }
+.pill-nit { color: var(--teal); background: var(--teal-dim); }
+.pill-iiit { color: #8fb6ff; background: #8fb6ff22; }
+.pill-gfti { color: var(--text-secondary); background: #9aa7c220; }
+
+.chance-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.chance-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.chance-dream { color: var(--rose); background: var(--rose-dim); }
+.chance-competitive { color: var(--amber); background: var(--amber-dim); }
+.chance-safe { color: var(--teal); background: var(--teal-dim); }
+
+/* --- Forms --- */
+label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.field-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  background: var(--ink-900);
+  border: 1px solid var(--ink-line);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease;
+}
+input[type="number"] { font-family: var(--font-mono); }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--amber);
+}
+input::placeholder { color: var(--text-muted); }
+
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%239aa7c2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.field-group { margin-bottom: 22px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 700px) { .field-row { grid-template-columns: 1fr; } }
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 600px) { .checkbox-grid { grid-template-columns: 1fr; } }
+
+.check-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink-900);
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  font-size: 14px;
+  user-select: none;
+}
+.check-card:hover { border-color: var(--text-secondary); }
+.check-card.checked { border-color: var(--amber); background: var(--amber-dim); }
+.check-card input { display: none; }
+.check-card .box {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--ink-line);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s ease;
+}
+.check-card.checked .box {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.check-card .box svg { opacity: 0; transition: opacity 0.1s ease; width: 10px; height: 10px; }
+.check-card.checked .box svg { opacity: 1; }
+
+/* --- Rank Gauge (signature element) ---
+   Visualizes where a student's rank sits inside an opening→closing band.
+   The marker's color matches the chance classification, so the same
+   color vocabulary used everywhere else (dream/competitive/safe) appears
+   here as a literal position on a number line. */
+.rank-gauge {
+  position: relative;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--ink-700);
+  margin: 14px 0 8px;
+  overflow: visible;
+}
+.rank-gauge-fill {
+  position: absolute;
+  top: 0; left: 0; height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+  opacity: 0.35;
+}
+.rank-gauge-marker {
+  position: absolute;
+  top: 50%;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-800);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px currentColor33;
+}
+.rank-gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* --- Loader --- */
+.loader-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 100px 20px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+.loader-bars {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 28px;
+}
+.loader-bars span {
+  width: 4px;
+  background: var(--amber);
+  border-radius: 2px;
+  animation: bar-bounce 1s ease-in-out infinite;
+}
+.loader-bars span:nth-child(1) { animation-delay: 0s; }
+.loader-bars span:nth-child(2) { animation-delay: 0.12s; }
+.loader-bars span:nth-child(3) { animation-delay: 0.24s; }
+.loader-bars span:nth-child(4) { animation-delay: 0.36s; }
+.loader-bars span:nth-child(5) { animation-delay: 0.48s; }
+@keyframes bar-bounce {
+  0%, 100% { height: 8px; }
+  50% { height: 28px; }
+}
+
+/* --- Utility --- */
+.fade-in { animation: fadeIn 0.4s ease both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.text-center { text-align: center; }
+.flex { display: flex; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-secondary);
+}
+.empty-state h3 { color: var(--text-primary); margin-bottom: 10px; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--ink-700) 25%, var(--ink-600) 50%, var(--ink-700) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
