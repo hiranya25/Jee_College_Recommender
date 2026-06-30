@@ -45,7 +45,7 @@ recommended and *how* the chance was computed.
   home-state quota (they don't have one).
 - **Female-only supernumerary seats** are included for female applicants
   alongside gender-neutral seats.
-- **Search, filter, sort, and side-by-side compare** (2–4 options) on the
+- **Search, filter, and sort** capabilities natively on the
   results page.
 - **Insights panel** — total options by institute type, top pick, safest
   option, most ambitious option, best branch.
@@ -111,8 +111,7 @@ project/
 │   │   ├── recommendations.py   # POST /api/recommendations
 │   │   ├── institutes.py        # GET  /api/institutes
 │   │   ├── branches.py          # GET  /api/branches
-│   │   ├── search.py            # GET  /api/search
-│   │   └── compare.py           # POST /api/compare
+│   │   └── search.py            # GET  /api/search
 │   │
 │   ├── models/
 │   │   ├── enums.py             # InstituteType, Gender, CareerGoal, Interest, Chance, ...
@@ -120,8 +119,7 @@ project/
 │   │
 │   ├── services/
 │   │   ├── data_loader.py       # Reads + validates + enriches the cutoff Excel file
-│   │   ├── lookup_service.py    # Institutes / branches / search query logic
-│   │   └── result_cache.py      # In-memory cache backing the /compare endpoint
+│   │   └── lookup_service.py    # Institutes / branches / search query logic
 │   │
 │   ├── recommendation/          # The rule-based "brain" - swappable for an ML model later
 │   │   ├── engine.py            # filter -> classify chance -> score -> sort pipeline
@@ -135,10 +133,10 @@ project/
 │   │   ├── exceptions.py            # DatasetMissingError, DatasetParsingError, ...
 │   │   └── logging_config.py
 │   │
-│   ├── templates/                # Jinja2-rendered pages (home, form, results, compare)
+│   ├── templates/                # Jinja2-rendered pages (home, form, results)
 │   ├── static/
 │   │   ├── css/style.css         # Full design system
-│   │   └── js/                   # api.js, form.js, results.js, compare.js
+│   │   └── js/                   # api.js, form.js, results.js
 │   └── data/
 │       └── cutoffs_2025.xlsx      # The dataset (swap-in-place, see below)
 │
@@ -164,38 +162,32 @@ full endpoint documentation.
 
 ## How the Recommendation Engine Works
 
-The pipeline (`app/recommendation/engine.py`) runs in four explicit stages
-for every request:
+The pipeline (`app/recommendation/engine.py`) runs in four explicit stages for every request. The algorithm relies entirely on strict mathematics and rule-based logic over historical data:
 
-1. **Filter** (`filter_candidate_rows`) — cuts the ~2,400-row dataset down
-   to rows the student is actually eligible for:
-   - JEE Advanced rank → IIT rows only. JEE Main rank → NIT/IIIT/GFTI rows
-     only. Both ranks → both sets, unified.
-   - Home-state vs other-state quota selected per institute, based on
-     where each institute is actually located (IITs never apply a
-     home-state quota — they don't have one).
-   - Female applicants are matched against both Gender-Neutral and
-     Female-only seats; everyone else only Gender-Neutral.
-   - Mathematically impossible rows (rank far beyond last year's closing
-     rank) are dropped entirely.
+### 1. Filter (`filter_candidate_rows`)
+Cuts the ~2,400-row dataset down to rows the student is actually eligible for:
+- **Eligibility Matches**: JEE Advanced rank applies to IIT rows only. JEE Main rank applies to NIT/IIIT/GFTI rows only. Home-state quotas are computed per institute based on geographic location. Gender pools are correctly assigned (female applicants access both Gender-Neutral and Female-only supernumerary pools).
+- **Impossible Drop**: Mathematically impossible rows are dropped (where student rank > `Closing Rank * 1.15`).
+- **Sliding-Scale Overqualification Drop**: To prevent high-rank students from having their results cluttered with "super safe" options they are vastly overqualified for, we apply a sliding scale: `student_rank >= (Opening Rank * 0.5) - 2000`. If a student's rank is drastically numerically smaller than this boundary, the option is dropped.
 
-2. **Classify** (`classify_chance`) — every surviving row is labelled:
-   - **Safe** — your rank is comfortably under the closing rank (≤ 85% of it).
-   - **Competitive** — your rank falls within last year's actual admitted band.
-   - **Dream** — your rank is just beyond closing rank, but within a 15%
-     stretch margin (a real, if optimistic, shot).
+### 2. Classify (`classify_chance`)
+Every surviving row is assigned a probability label based on where the student's rank falls relative to the historical opening/closing band:
+- **Safe**: `student_rank <= Closing Rank * 0.85`. The student has a comfortable 15% cushion below the closing cutoff.
+- **Competitive**: `0.85 * Closing Rank < student_rank <= Closing Rank`. The rank falls exactly within the competitive admitted band.
+- **Dream**: `Closing Rank < student_rank <= Closing Rank * 1.15`. The rank is just beyond the closing cutoff, representing a realistic stretch/ambitious goal if cutoffs shift.
 
-3. **Score** (`scoring.py`) — a 0–100 composite of five weighted factors:
-   rank match (35%), career/interest match (25%), competition (15%),
-   institute quality (15%), branch quality (10%).
+### 3. Score (`scoring.py`)
+A `0–100` composite score is computed to sort the "Best Match" options. The algorithm blends five factors:
+- **Rank Match (35%)**: Closer to the closing rank yields a higher score (optimizing for the "best possible" seat without wasting rank).
+- **Career/Interest Affinity (25%)**: Branches are evaluated against the student's chosen career goal and academic interests using a deterministic mapping matrix. 
+- **Competition (15%)**: Driven by the `chance` classification (Safe options score higher than Dream options for reliability).
+- **Institute Quality (15%)**: A reputation proxy multiplier (IIT > NIT > IIIT > GFTI).
+- **Branch Quality (10%)**: A proxy metric based on the branch's overall closing rank competitiveness across all institutes.
 
-4. **Guide** (`guidance.py`) — generates the plain-language "reason" and
-   "career match" text for each result, based on which of your interests
-   and career goal the branch aligns with.
+### 4. Guide (`guidance.py`)
+Generates the plain-language "reason" and "career match" text for each result (e.g. *"Matches your interest in coding; directly aligned with a Software Engineer career path."*). This text is prominently featured in the **"Top Pick for You"** banner on the frontend so the student instantly understands *why* the top algorithmic recommendation was chosen.
 
-Because every stage is a separate function with primitive inputs/outputs,
-a future ML-based ranker could replace just `scoring.py` without touching
-filtering or chance classification.
+Because every stage is a separate, pure-ish function with primitive inputs/outputs, a future ML-based ranker could replace just `scoring.py` without touching filtering, quota logic, or chance classification.
 
 ---
 
@@ -236,7 +228,6 @@ Quick reference:
 | GET    | `/api/institutes`     | List institutes, optionally filtered by type  |
 | GET    | `/api/branches`       | List branches/programs, optionally filtered   |
 | GET    | `/api/search`         | Free-text + structured search                 |
-| POST   | `/api/compare`        | Side-by-side comparison of 2-4 result ids      |
 | GET    | `/health`             | Liveness/readiness probe                      |
 
 ---
@@ -289,13 +280,8 @@ uvicorn app.main:app --host 0.0.0.0 --port $PORT
 - The dataset is loaded once per process into memory (~2,400 rows is
   trivial). For larger future datasets, this remains fine into the tens
   of thousands of rows.
-- The `/api/compare` endpoint relies on an in-memory result cache
-  (`app/services/result_cache.py`). If you deploy multiple replicas behind
-  a load balancer, a request to `/api/compare` may land on a different
-  replica than the one that generated the `result_id`s. For multi-replica
-  deployments, swap this cache for Redis (the module's interface —
-  `store_results` / `get_results` — is intentionally small to make that a
-  drop-in change).
+- The application is entirely stateless. If you deploy multiple replicas behind
+  a load balancer, traffic can be routed arbitrarily without session affinity issues.
 
 ---
 
